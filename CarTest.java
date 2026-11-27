@@ -105,6 +105,69 @@ public class CarTest {
         reportResult("Turn left then right faces the original direction", volvo.getDirection().equals(start));
     }
 
+    // Task 4
+
+    private static void testGasRejectsOutOfRange() {
+        Volvo240 volvo = new Volvo240();
+        volvo.startEngine();
+        double before = volvo.getCurrentSpeed();
+        volvo.gas(1.5);
+        volvo.gas(-0.5);
+        reportResult("gas ignores values outside [0,1]", approxEquals(volvo.getCurrentSpeed(), before));
+    }
+
+    private static void testBrakeRejectsOutOfRange() {
+        Volvo240 volvo = new Volvo240();
+        volvo.gas(1);
+        double before = volvo.getCurrentSpeed();
+        volvo.brake(2);
+        volvo.brake(-1);
+        reportResult("brake ignores values outside [0,1]", approxEquals(volvo.getCurrentSpeed(), before));
+    }
+
+    private static void testSpeedNeverAboveEnginePower() {
+        Saab95 saab = new Saab95();
+        saab.setTurboOn();
+        for (int i = 0; i < 1000; i++) {
+            saab.gas(1);
+        }
+        boolean result = saab.getCurrentSpeed() <= saab.getEnginePower()
+                && approxEquals(saab.getCurrentSpeed(), saab.getEnginePower());
+        reportResult("Speed is capped at engine power", result);
+    }
+
+    private static void testSpeedNeverBelowZero() {
+        Volvo240 volvo = new Volvo240();
+        volvo.startEngine();
+        for (int i = 0; i < 1000; i++) {
+            volvo.brake(1);
+        }
+        reportResult("Speed never goes below 0", volvo.getCurrentSpeed() >= 0);
+    }
+
+    private static void testGasNeverDecreasesSpeed() {
+        Volvo240 volvo = new Volvo240();
+        volvo.startEngine();
+        volvo.gas(0.5);
+        double before = volvo.getCurrentSpeed();
+        volvo.gas(0);
+        boolean zeroOk = volvo.getCurrentSpeed() >= before;
+        volvo.gas(0.3);
+        boolean smallOk = volvo.getCurrentSpeed() >= before;
+        reportResult("gas never decreases speed", zeroOk && smallOk);
+    }
+
+    private static void testBrakeNeverIncreasesSpeed() {
+        Saab95 saab = new Saab95();
+        saab.gas(1);
+        double before = saab.getCurrentSpeed();
+        saab.brake(0);
+        boolean zeroOk = saab.getCurrentSpeed() <= before;
+        saab.brake(0.4);
+        boolean smallOk = saab.getCurrentSpeed() <= before;
+        reportResult("brake never increases speed", zeroOk && smallOk);
+    }
+
     static void main() {
         testTurbo();
         testStartEngine();
@@ -117,6 +180,12 @@ public class CarTest {
         testFullTurn();
         testLeftThenRightCancels();
 
+        testGasRejectsOutOfRange();
+        testBrakeRejectsOutOfRange();
+        testSpeedNeverAboveEnginePower();
+        testSpeedNeverBelowZero();
+        testGasNeverDecreasesSpeed();
+        testBrakeNeverIncreasesSpeed();
 
         IO.println(failures == 0 ? "\nAll tests passed." : "\n" + failures + " test(s) failed.");
     }
