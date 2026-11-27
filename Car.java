@@ -1,6 +1,6 @@
 import java.awt.*;
 
-public class Cars {
+public class Car implements Movable {
     private int nrDoors;
     private double enginePower;
     private double currentSpeed;
@@ -10,7 +10,7 @@ public class Cars {
     private double y;
     private String direction;
 
-    public Cars(int nrDoors, double enginePower, Color color, String modelName) {
+    public Car(int nrDoors, double enginePower, Color color, String modelName) {
         this.nrDoors = nrDoors;
         this.enginePower = enginePower;
         this.color = color;
